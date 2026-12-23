@@ -301,3 +301,34 @@ class TestV12(unittest.TestCase):
             self.assertTrue(res and all(r["type"]=="quicklink" for r in res))
             res=core.global_search("file:报告", file_roots=[root], quicklinks=q, file_index=idx)
             self.assertTrue(all(r["type"]=="file" for r in res))
+
+
+class TestV13GroupAndPin(unittest.TestCase):
+    def test_group_search_results(self):
+        rs = [{"type":"file","id":"1","title":"f","detail":""},
+              {"type":"module","id":"m","title":"m","detail":""},
+              {"type":"weird","id":"w","title":"w","detail":""}]
+        g = core.group_search_results(rs)
+        self.assertEqual([x["label"] for x in g], ["模块","文件","其他"])
+    def test_favorite_boosts_module(self):
+        import tempfile
+        from pathlib import Path as _P
+        with tempfile.TemporaryDirectory() as td:
+            s = core.Settings(_P(td)/"s.json"); s.data["favorites"]=["browser"]; s.save()
+            rs = core.global_search("小狗", file_roots=[td], settings=s)
+            mods=[r for r in rs if r["type"]=="module"]
+            self.assertTrue(mods and mods[0]["id"]=="browser", mods[:3])
+
+class FrecencyTest(unittest.TestCase):
+    def test_frecency_decay(self):
+        now=1_000_000_000
+        self.assertGreater(core.frecency_score(5,now,now),core.frecency_score(5,now-30*86400,now))
+        self.assertEqual(core.frecency_score(0,now,now),0.0)
+    def test_usage_ranking(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            st=core.Settings(Path(d)/"s.json"); now=1_000_000_000
+            st.record_usage("ai",when=now); st.record_usage("ai",when=now); st.record_usage("notes",when=now-60*86400)
+            self.assertEqual(st.usage_ranking(now=now)[0]["id"],"ai")
+            st2=core.Settings(Path(d)/"s.json")
+            self.assertEqual(st2.data["usage"]["ai"]["count"],2)
