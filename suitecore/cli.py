@@ -22,7 +22,7 @@ def main(argv=None) -> int:
     sub.add_parser("gui", help="打开图形界面")
     sub.add_parser("modules", help="列出全部模块及定位状态")
     p = sub.add_parser("launch", help="启动已有软件模块"); p.add_argument("id"); p.add_argument("--dry-run", action="store_true")
-    p = sub.add_parser("search", help="全局搜索：模块/计算/笔记/文件"); p.add_argument("query"); p.add_argument("--root", default=None)
+    p = sub.add_parser("search", help="全局搜索：模块/计算/笔记/文件"); p.add_argument("query"); p.add_argument("--root", default=None); p.add_argument("--group", action="store_true", help="按来源分组显示")
     p = sub.add_parser("calc", help="计算器"); p.add_argument("expr")
 
     p = sub.add_parser("note", help="笔记"); p.add_argument("action", choices=["add", "list", "search", "show", "delete"])
@@ -55,6 +55,7 @@ def main(argv=None) -> int:
     p = sub.add_parser("index", help="文件索引（学 Everything：建一次秒搜文件名）")
     p.add_argument("action", choices=["build", "search", "stats"])
     p.add_argument("arg", nargs="?", default="")
+    p = sub.add_parser("usage", help="使用学习排行（frecency，学 Lume/Alfred）"); p.add_argument("action", choices=["list","record"], nargs="?", default="list"); p.add_argument("id", nargs="?")
     sub.add_parser("version", help="版本号")
 
     args = ap.parse_args(argv)
@@ -84,6 +85,14 @@ def main(argv=None) -> int:
                 for e in idx.search(args.arg): print(e["path"])
             else: print(idx.stats())
             return 0
+        if args.cmd == "usage":
+            st = core.Settings()
+            if args.action == "record":
+                print(st.record_usage(args.id))
+            else:
+                for r in st.usage_ranking():
+                    print(f"{r['id']:12} 用过{r['count']}次 frecency={r['frecency']}")
+            return 0
         if args.cmd == "version":
             print(f"小狗工作台 puppy-suite v{__version__}"); return 0
         if args.cmd == "modules":
@@ -99,8 +108,16 @@ def main(argv=None) -> int:
             return 0 if (r.get("launched") or args.dry_run or r.get("builtin")) else 1
         if args.cmd == "search":
             roots = [args.root] if args.root else None
-            for r in core.global_search(args.query, file_roots=roots):
-                print(f"[{r['type']}] {r['title']}  {r['detail']}")
+            results = core.global_search(args.query, file_roots=roots,
+                                         settings=core.Settings())
+            if getattr(args, "group", False):
+                for g in core.group_search_results(results):
+                    print(f"── {g['label']} ──")
+                    for r in g["items"]:
+                        print(f"  {r['title']}  {r['detail']}")
+            else:
+                for r in results:
+                    print(f"[{r['type']}] {r['title']}  {r['detail']}")
             return 0
         if args.cmd == "calc":
             print(f"{args.expr} = {core.calc(args.expr):g}"); return 0

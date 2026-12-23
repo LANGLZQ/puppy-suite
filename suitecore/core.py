@@ -180,7 +180,7 @@ def launch_external(mid: str, extra_roots=None, dry_run: bool = False) -> dict:
 class Settings:
     def __init__(self, path=None):
         self.path = Path(path) if path else data_dir() / "settings.json"
-        self.data = {"theme": "light", "favorites": [], "recent": []}
+        self.data = {"theme": "light", "favorites": [], "recent": [], "usage": {}}
         if self.path.exists():
             try:
                 self.data.update(json.loads(self.path.read_text("utf-8")))
@@ -203,7 +203,34 @@ class Settings:
         r = [x for x in self.data["recent"] if x != mid]
         r.insert(0, mid)
         self.data["recent"] = r[:12]
+        self.record_usage(mid, save=False)
         self.save()
+
+    def record_usage(self, mid: str, when: float | None = None, save: bool = True):
+        """学 Lume/Alfred 的使用学习：记次数+最近时间，供 frecency 排序。"""
+        import time as _t
+        u = self.data.setdefault("usage", {}).setdefault(mid, {"count": 0, "last": 0})
+        u["count"] = int(u.get("count", 0)) + 1
+        u["last"] = when if when is not None else _t.time()
+        if save:
+            self.save()
+        return u
+
+    def usage_ranking(self, now: float | None = None) -> list[dict]:
+        import time as _t
+        now = now if now is not None else _t.time()
+        rows = [{"id": k, "count": v.get("count", 0), "last": v.get("last", 0),
+                 "frecency": frecency_score(v.get("count", 0), v.get("last", 0), now)}
+                for k, v in (self.data.get("usage") or {}).items()]
+        return sorted(rows, key=lambda r: -r["frecency"])
+
+
+def frecency_score(count: int, last_ts: float, now: float) -> float:
+    """频次×时近衰减（半衰期约7天）：常用且最近用的排前面。"""
+    if count <= 0:
+        return 0.0
+    age_days = max(0.0, (now - (last_ts or now)) / 86400)
+    return round(count * (0.5 ** (age_days / 7)), 3)
 
 
 # ---------------------------------------------------------------- 计算器（学 PowerToys/Raycast）
@@ -975,7 +1002,7 @@ _PREFIXES = {"app": "module", "模块": "module", "note": "note", "笔记": "not
 def global_search(query: str, notes: Notes | None = None, file_roots=None,
                   limit: int = 30, snippets: Snippets | None = None,
                   actions: Actions | None = None, quicklinks: Quicklinks | None = None,
-                  file_index: FileIndex | None = None) -> list[dict]:
+                  file_index: FileIndex | None = None, settings=None) -> list[dict]:
     """一个框搜全部（学 uTools/Raycast）：模块(拼音/模糊)、计算、换算、片段、组合、笔记、文件。"""
     q = query.strip()
     if not q:
@@ -989,6 +1016,17 @@ def global_search(query: str, notes: Notes | None = None, file_roots=None,
     scored = []
     for m in MODULES:
         score = match_score(q, m["name"], m["desc"], m["keywords"], m["id"], m.get("pinyin", ""))
+        if score and settings is not None:
+            # 学 PowerToys Command Palette Pin / Raycast 常用置顶：收藏与最近用过的模块优先
+            data = getattr(settings, "data", {}) or {}
+            if m["id"] in data.get("favorites", []):
+                score += 30
+            elif m["id"] in data.get("recent", []):
+                score += 15
+            u = (data.get("usage") or {}).get(m["id"]) or {}
+            if u:
+                import time as _t
+                score += min(20, frecency_score(u.get("count", 0), u.get("last", 0), _t.time()) * 2)
         if score:
             scored.append((score, {"type": "module", "id": m["id"],
                                    "title": f"{m.get('icon', '')} {m['name']}",
@@ -1059,3 +1097,22 @@ def global_search(query: str, notes: Notes | None = None, file_roots=None,
     if only:
         results = [r for r in results if r["type"] == only]
     return results[:limit]
+
+
+_GROUP_LABELS = [("module", "模块"), ("calc", "计算"), ("snippet", "文本片段"),
+                 ("action", "组合动作"), ("note", "笔记"), ("file", "文件"),
+                 ("quicklink", "快速链接")]
+
+def group_search_results(results: list[dict]) -> list[dict]:
+    """按来源分组（学 PowerToys 0.103 Command Palette / Raycast 2 分组结果）：
+    返回 [{type,label,items}]，组内保持原排序，空组不出现，未知类型归入「其他」。"""
+    groups = []
+    for typ, label in _GROUP_LABELS:
+        items = [r for r in results if r.get("type") == typ]
+        if items:
+            groups.append({"type": typ, "label": label, "items": items})
+    known = {t for t, _ in _GROUP_LABELS}
+    other = [r for r in results if r.get("type") not in known]
+    if other:
+        groups.append({"type": "other", "label": "其他", "items": other})
+    return groups
