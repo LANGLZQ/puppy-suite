@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "puppy-suite"
+version = "1.2.0"
+description = "小狗工作台：旗舰套件统一入口（11款独立软件+截图贴图取色/笔记/剪贴板/片段/文件/密码箱，拼音搜索，无广告无会员）"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+shot = ["Pillow>=10"]
+
+[project.scripts]
+puppy-suite = "suitecore.cli:main"
+
+[tool.setuptools]
+packages = ["suitecore"]
