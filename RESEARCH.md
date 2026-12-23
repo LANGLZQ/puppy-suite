@@ -43,3 +43,13 @@
 ## 2026-12-22 晚轮追加
 搜：Flow Launcher 2.1.4（MIT、Alt+Space、Everything 文件搜、拼音、插件、Dialog Jump Alt+G、游戏模式）、PowerToys Command Palette（Run 后继、前缀 >/??/$/=、WinGet、扩展画廊）、Listary（对话框内定位/双击桌面）、uTools（插件限量+会员，不学）、Raycast（Quicklinks/片段关键词/别名/剪贴板）、Alfred（Workflows/片段）、Wox v2（跨平台/本地索引）、Keypirinha（Python 插件/便携）、Fluent Search（搜窗口/标签/屏幕文字）。抽优点落地：快速链接、文件索引、前缀过滤。未学：任意命令执行前缀（安全）、云同步账号。
 来源：okfew.com、eztoolset.com、qlaunch.app、cool-desk.com、forgepc.co.uk、aitoolcompare.ai（2026-11/12 对比）。
+
+
+## 2026-12-23 中午轮调研
+- PowerToys 0.103（Microsoft 官方博客，2026-12-22）：Command Palette 搜索结果按来源分组（文件/设置/命令）、Pin 到托盘菜单、只加载已启用工具提速。学：分组+收藏置顶。
+- Raycast 2.0 / Windows 2.14.1：文件/设置/扩展/命令统一搜索并分组、剪贴板/片段/quicklinks。学：分组呈现（quicklinks/snippets 已有）。
+- Flow Launcher 2.1.4：Everything 文件集成、插件商店。文件索引已有，插件协议仍在路线图不冒充。
+- Listary：文件搜索/Quick Switch。Alfred/uTools/Wox：关键词与工作流（已有片段/组合动作，不学会员限量）。
+
+## 2026-12-23 本轮竞品搜索（助手五）
+搜了：Flow Launcher(GitHub,插件/Everything文件搜/拼音)、Raycast/Alfred(剪贴板/片段/工作流/本地优先)、PowerToys Command Palette(系统命令/分组/前缀)、Listary(对话框内找文件夹)、Vicinae/Wox/Ulauncher(开源跨平台)、Lume(学习用户简写排序)、Keypirinha(Python插件)。抽优点落地：Lume/Alfred 的使用学习——Settings 记 usage 次数+最近时间，frecency(频次×7天半衰期衰减)给全局搜索模块加分，CLI `usage list/record`。没做：插件商店、系统命令执行（安全面大）、对话框注入（需系统钩子）。

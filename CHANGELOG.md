@@ -1,4 +1,11 @@
 # 更新日志
+- 小优化（2026-12-23，不升版）：使用学习 frecency 排序（学 Lume/Alfred），usage 记次数+最近时间、全局搜索加分，CLI usage；测试 27 全过。
+
+## v1.3.0（2026-12-23）
+调研 PowerToys 0.103（Command Palette 分组结果/Pin 到托盘、只加载启用工具提速）、Raycast 2.0/Windows 2.14（文件与命令分组搜索、收藏置顶）、Flow Launcher 2.1.4（Everything 集成）、Listary（文件搜索）、Alfred、uTools 后落地（详见 RESEARCH.md 中午轮）：
+- **搜索结果按来源分组**：`search 词 --group` 按模块/计算/片段/组合/笔记/文件/快速链接分组显示（学 PowerToys 0.103/Raycast 分组），核心 `group_search_results` 可复用。
+- **收藏/最近优先**：全局搜索里收藏模块 +30、最近用过 +15 分置顶（学 Command Palette Pin），CLI 搜索自动带入设置。
+
 
 ## v1.2.0（2026-12-22）
 调研 Flow Launcher 2.1.4、PowerToys Command Palette、Listary、uTools、Raycast、Alfred、Wox、Keypirinha、Fluent Search（见 RESEARCH.md 晚轮追加）后落地：

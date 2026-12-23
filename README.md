@@ -16,7 +16,7 @@
 - 文本片段：常用语模板一键展开复制，占位符 `{date} {time} {datetime} {clipboard} {cursor}`，关键词精确命中搜索置顶。
 - 组合动作：预置开工/上网/创作/整理组合，可自建（模块 id 逗号分隔）；只启动模块，不执行任意命令。
 - 截图标注：全屏/打开图片后拖拽框选区域裁剪、取色模式点图取 HEX/RGB/HSL（自动复制 HEX+历史）、贴图悬浮置顶（拖动/透明度/Esc 关闭）、红框/箭头/马赛克。
-- CLI：`modules / launch <id> / search <词>（支持 app:/file:/link: 等前缀） / calc <式> / note / clip / snippet / action / link / index / color / vault / files / shot / version`，`python puppy_suite.py -h` 看全部。
+- CLI：`modules / launch <id> / search <词> [--group 分组]（支持 app:/file:/link: 等前缀，收藏/最近优先） / calc <式> / note / clip / snippet / action / link / index / color / vault / files / shot / version`，`python puppy_suite.py -h` 看全部。
 
 ## 数据与安全（诚实说明）
 - 数据默认存 `~/.puppy-suite/`（可用 `PUPPY_SUITE_DATA` 改）：笔记是普通 .md 文件，剪贴板历史/文本片段/组合动作是 JSON。
@@ -35,4 +35,4 @@
 - GUI 未在真机桌面验证（Xvfb 离屏截图验证过主界面与各模块窗口）。
 
 ## 开发
-`python -m unittest discover -s tests -v`（23 个测试）· `python build.py`（PyInstaller 打包）
+`python -m unittest discover -s tests -v`（25 个测试）· `python build.py`（PyInstaller 打包）
